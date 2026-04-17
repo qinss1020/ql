@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我们的回忆 - Love Timeline</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF69B4;
+            --secondary: #9B59B6;
+            --accent: #E91E63;
+            --bg-start: #FFE4EC;
+            --bg-end: #F3E5F5;
+            --text: #4A4A4A;
+            --white: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --shadow: rgba(155, 89, 182, 0.15);
+            --nav-bg: rgba(255, 255, 255, 0.95);
+            --border-color: #ddd;
+            --heart-color: rgba(255, 105, 180, 0.3);
+        }
+
+        /* Dark Theme */
+        [data-theme="dark"] {
+            --primary: #FF69B4;
+            --secondary: #BB86FC;
+            --accent: #CF66A3;
+            --bg-start: #1a0a1a;
+            --bg-end: #2d1b3d;
+            --text: #E0E0E0;
+            --white: #2a2a2a;
+            --card-bg: rgba(45, 35, 60, 0.92);
+            --shadow: rgba(0, 0, 0, 0.3);
+            --nav-bg: rgba(30, 20, 45, 0.95);
+            --border-color: #444;
+            --heart-color: rgba(255, 105, 180, 0.2);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 50%, #E8D5F2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Floating Hearts Background */
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.4;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.4;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        nav.scrolled {
+            background: var(--nav-bg);
+            box-shadow: 0 2px 20px var(--shadow);
+        }
+
+        .nav-logo {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            border-color: var(--primary);
+        }
+
+        .theme-toggle .theme-icon {
+            line-height: 1;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .hero-content {
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            animation: titleFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .hero .subtitle {
+            font-size: 1.5rem;
+            color: var(--secondary);
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .hero .date {
+            font-size: 1.2rem;
+            color: var(--text);
+            opacity: 0.7;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-hint span {
+            display: block;
+            width: 20px;
+            height: 30px;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .scroll-hint span::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 2px;
+            animation: scrollDot 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        @keyframes scrollDot {
+            0%, 100% { opacity: 1; top: 6px; }
+            50% { opacity: 0.3; top: 14px; }
+        }
+
+        /* Timeline Section */
+        .timeline-section {
+            padding: 80px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 60px;
+            color: var(--secondary);
+        }
+
+        .timeline {
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary), var(--secondary), var(--accent));
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: calc(50% + 30px);
+            position: relative;
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.6s ease;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-right: 0;
+            padding-left: calc(50% + 30px);
+            transform: translateX(50px);
+        }
+
+        .timeline-item:nth-child(even).visible {
+            transform: translateX(0);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            border: 4px solid var(--card-bg);
+            box-shadow: 0 0 20px rgba(233, 30, 99, 0.3);
+            z-index: 1;
+        }
+
+        .timeline-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 400px;
+            box-shadow: 0 10px 40px var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .timeline-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 15px 50px var(--shadow);
+        }
+
+        .card-date {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 1.5rem;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .card-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text);
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        .card-photo {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary);
+            font-size: 3rem;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .card-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-location {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: var(--secondary);
+            opacity: 0.7;
+        }
+
+        /* Thoughts Section */
+        .thoughts-section {
+            padding: 80px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .thoughts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        .thought-card {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 40px var(--shadow);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .thought-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px var(--shadow);
+        }
+
+        .thought-card::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 30px;
+            border: 10px solid transparent;
+            border-top-color: var(--card-bg);
+        }
+
+        .thought-card:last-child::after {
+            left: auto;
+            right: 30px;
+        }
+
+        .person-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .person-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF69B4, #9B59B6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .person-avatar.shuaishuai {
+            background: linear-gradient(135deg, #5C6BC0, #3F51B5);
+        }
+
+        .person-avatar.yanyan {
+            background: linear-gradient(135deg, #EC407A, #E91E63);
+        }
+
+        .person-name {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            font-size: 1.3rem;
+            color: var(--secondary);
+        }
+
+        .thought-content {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--text);
+        }
+
+        .thought-label {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--heart-color), var(--shadow));
+        }
+
+        footer p {
+            color: var(--text);
+            opacity: 0.7;
+        }
+
+        .heart-icon {
+            color: var(--primary);
+        }
+
+        /* Responsive Design */
+        /* Tablet Portrait */
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .hero h1 {
+                font-size: 3.5rem;
+            }
+
+            .timeline-card {
+                max-width: 320px;
+                padding: 20px;
+            }
+
+            .card-photo {
+                height: 160px;
+            }
+
+            .thoughts-grid {
+                gap: 25px;
+            }
+
+            .thought-card {
+                padding: 25px;
+            }
+        }
+
+        /* Mobile Landscape & Small Tablet */
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .theme-toggle {
+                position: absolute;
+                right: 20px;
+                top: 50%;
+                transform: translateY(-50%);
+            }
+
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+
+            .hero .subtitle {
+                font-size: 1.2rem;
+            }
+
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                padding-left: 50px;
+                padding-right: 0;
+                justify-content: flex-start;
+            }
+
+            .timeline-dot {
+                left: 20px;
+            }
+
+            .timeline-card {
+                max-width: 100%;
+            }
+
+            .thoughts-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .card-photo {
+                height: 180px;
+            }
+        }
+
+        /* Mobile Portrait */
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero .subtitle {
+                font-size: 1rem;
+            }
+
+            .hero .date {
+                font-size: 1rem;
+            }
+
+            .timeline-section,
+            .thoughts-section {
+                padding: 60px 15px;
+            }
+
+            .timeline-item {
+                margin-bottom: 40px;
+            }
+
+            .timeline-card {
+                padding: 18px;
+            }
+
+            .card-title {
+                font-size: 1.25rem;
+            }
+
+            .card-date {
+                font-size: 0.8rem;
+                padding: 4px 12px;
+            }
+
+            .card-desc {
+                font-size: 0.9rem;
+            }
+
+            .card-photo {
+                height: 150px;
+            }
+
+            .thought-card {
+                padding: 20px;
+            }
+
+            .person-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .person-name {
+                font-size: 1.1rem;
+            }
+
+            .thought-content {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Extra Small Mobile */
+        @media (max-width: 360px) {
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .timeline-card {
+                padding: 15px;
+            }
+
+            .card-photo {
+                height: 120px;
+            }
+        }
+
+        /* Animation for appearing */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .thought-card {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .thought-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Hearts -->
+    <div class="hearts-bg">
+        <div class="heart" style="left: 10%; animation-delay: 0s;">💕</div>
+        <div class="heart" style="left: 20%; animation-delay: 2s;">💖</div>
+        <div class="heart" style="left: 30%; animation-delay: 4s;">💗</div>
+        <div class="heart" style="left: 40%; animation-delay: 1s;">💘</div>
+        <div class="heart" style="left: 50%; animation-delay: 3s;">💝</div>
+        <div class="heart" style="left: 60%; animation-delay: 5s;">💕</div>
+        <div class="heart" style="left: 70%; animation-delay: 2.5s;">💖</div>
+        <div class="heart" style="left: 80%; animation-delay: 4.5s;">💗</div>
+        <div class="heart" style="left: 90%; animation-delay: 1.5s;">💘</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-logo">💕 我们的回忆</div>
+        <ul class="nav-links">
+            <li><a href="#timeline">时间线</a></li>
+            <li><a href="#thoughts">心里话</a></li>
+        </ul>
+        <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+            <span class="theme-icon">🌙</span>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>我们的回忆</h1>
+            <p class="subtitle">从相遇、相知到相恋</p>
+            <p class="date">2026.04.05 - 现在</p>
+        </div>
+        <div class="scroll-hint">
+            <span></span>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="timeline-section" id="timeline">
+        <h2 class="section-title">📅 甜蜜时刻</h2>
+        <div class="timeline">
+            <!-- 260405 -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-card">
+                    <span class="card-date">260405 下午</span>
+                    <h3 class="card-title">💫 第一次见面</h3>
+                    <p class="card-desc">那天下午，阳光正好，我们第一次相遇。所有的故事都从这一刻开始...</p>
+                    <div class="card-photo">
+                        <!-- 替换为你的照片: <img src="your-photo.jpg" alt="第一次见面"> -->
+                        📷
+                    </div>
+                    <span class="card-location">📍 某个特别的地方</span>
+                </div>
+            </div>
+
+            <!-- 260406 -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-card">
+                    <span class="card-date">260406</span>
+                    <h3 class="card-title">🏔️ 太行山冰冰背</h3>
+                    <p class="card-desc">第一次一起出去玩，去了太行山的冰冰背。山路很长，但有你的陪伴，每一步都是风景。</p>
+                    <div class="card-photo">
+                        <!-- 替换为你的照片 -->
+                        📷
+                    </div>
+                    <span class="card-location">📍 太行山冰冰背</span>
+                </div>
+            </div>
+
+            <!-- 260412 -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-card">
+                    <span class="card-date">260412</span>
+                    <h3 class="card-title">💐 安阳 - 在一起</h3>
+                    <p class="card-desc">一起去安阳玩，送了你第一束花。就在这一天，我们正式走到了一起。</p>
+                    <div class="card-photo">
+                        <!-- 替换为你的照片 -->
+                        📷
+                    </div>
+                    <span class="card-location">📍 安阳</span>
+                </div>
+            </div>
+
+            <!-- 260415 -->
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-card">
+                    <span class="card-date">260415 晚上</span>
+                    <h3 class="card-title">🤝 第一次牵手 & 拥抱</h3>
+                    <p class="card-desc">那个晚上，第一次牵起你的手，第一次拥抱。紧张又甜蜜的感觉，至今难忘。</p>
+                    <div class="card-photo">
+                        <!-- 替换为你的照片 -->
+                        📷
+                    </div>
+                    <span class="card-location">📍 某个浪漫的夜晚</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Thoughts Section -->
+    <section class="thoughts-section" id="thoughts">
+        <h2 class="section-title">💭 心里话</h2>
+        <div class="thoughts-grid">
+            <div class="thought-card">
+                <div class="person-header">
+                    <div class="person-avatar shuaishuai">帅</div>
+                    <span class="person-name">帅帅的心里话</span>
+                </div>
+                <div class="thought-content">
+                    <p class="thought-label">想对燕燕说的话：</p>
+                    <p>从第一次见面那天开始，我就知道你是我想要的那个人。<br><br>
+                    感谢命运让我们相遇，感谢你愿意和我在一起。<br><br>
+                    未来的路还很长，我会牵好你的手，一起走下去。</p>
+                </div>
+            </div>
+
+            <div class="thought-card">
+                <div class="person-header">
+                    <div class="person-avatar yanyan">燕</div>
+                    <span class="person-name">燕燕的心里话</span>
+                </div>
+                <div class="thought-content">
+                    <p class="thought-label">想对帅帅说的话：</p>
+                    <p>遇见你是我最美好的意外。<br><br>
+                    感谢你的勇敢，让我们有了故事的开始。<br><br>
+                    以后的日子里，请多指教啦～</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>💕 Created with Love 💕</p>
+        <p>愿我们的故事继续...</p>
+    </footer>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('.theme-icon');
+
+        // Check for saved theme preference or use system preference
+        const getPreferredTheme = () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) return savedTheme;
+            return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        };
+
+        // Apply theme
+        const applyTheme = (theme) => {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        };
+
+        // Initialize theme
+        applyTheme(getPreferredTheme());
+
+        // Toggle click handler
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+
+        // Listen for system theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            if (!localStorage.getItem('theme')) {
+                applyTheme(e.matches ? 'dark' : 'light');
+            }
+        });
+
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Timeline scroll animation
+        const timelineItems = document.querySelectorAll('.timeline-item');
+
+        const observerOptions = {
+            threshold: 0.2,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        timelineItems.forEach(item => {
+            observer.observe(item);
+        });
+    </script>
+</body>
+</html>
